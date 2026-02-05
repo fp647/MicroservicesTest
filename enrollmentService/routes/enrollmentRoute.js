@@ -1,8 +1,10 @@
 const express = require("express");
 
 const Enrollment = require("../models/enrollment");
+const {getCorrelationId} = require("../../correlationId");
 
 const router = express.Router();
+
 
 const {
   verifyRole,
@@ -11,6 +13,7 @@ const {
   fetchCourses,
 } = require("./auth/util");
 const { ROLES } = require("../../consts");
+//const { correlationIdMiddleware, getCorrelationId } = require("../../correlationId");
 
 // Create a new enrollment
 router.post(
@@ -52,11 +55,13 @@ console.log(req.body);
         return res.status(409).json({
           message:
             "Duplicate enrollment: Student is already enrolled in this course.",
+            correlationId: getCorrelationId(),
         });
       }
 
       res.status(error.status || 500).json({
         message: error.message || "Unable to create enrollement",
+        correlationId: getCorrelationId(),
       });
     }
   },

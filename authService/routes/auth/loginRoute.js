@@ -31,7 +31,8 @@ router.post("/student", async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, student.password);
     if (!isMatch) {
-      return res.status(400).json({ message: "Incorrect Password" });
+      return res.status(400).json({ message: "Incorrect Password" }),
+      console.log(student.password, password);
     }
 
     const token = generateJWTWithPrivateKey({

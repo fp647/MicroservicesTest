@@ -3,6 +3,8 @@ const dotenv = require("dotenv");
 const axios = require("axios");
 
 const { ROLES, AUTH_SERVICE, ENROLLMENT_SERVICE } = require("../../../consts");
+const { getCorrelationId } = require("../../../correlationId");
+const rateLimit = require("express-rate-limit");
 
 dotenv.config();
 
@@ -100,9 +102,20 @@ function verifyRole(requiredRoles) {
   };
 }
 
+const jwtRatelimiter = rateLimit({
+  windowMs:  60 * 1000, // 1 minutes
+  max: 10, // limit each IP to 10 requests per windowMs
+  message: "Too many requests from this IP, please try again later.",
+  headers: true,
+  keyGenerator: (req, resp) =>  req.user.id,
+handler: (req, res) => {
+  res.status(429).json({ message: "Too many requests from this IP, please try again later." });
+} 
+});
 function restrictStudentToOwnData(req, res, next) { }
 
 module.exports = {
   verifyRole,
   restrictStudentToOwnData,
+  jwtRatelimiter,
 };

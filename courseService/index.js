@@ -4,6 +4,7 @@ const connectDB = require("./config/db");
 
 const courseRoutes = require("./routes/courseRoute");
 
+const {correlationIdMiddleware} = require("../correlationId");
 dotenv.config();
 
 // Initialize express app
@@ -14,6 +15,7 @@ connectDB();
 
 // Middleware
 app.use(express.json());
+app.use(correlationIdMiddleware);
 
 app.use("/api/courses", courseRoutes);
 

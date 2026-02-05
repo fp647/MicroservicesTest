@@ -9,7 +9,7 @@ const { ROLES } = require("../../consts");
 
 const router = express.Router(); // Create end point for student routes
 const {studentServiceLogger: logger} = require("../../logging")
-
+const {jwtRatelimiter}= require("./auth/util");
 // Create a new Student
 router.post("/", async (req, res) => {
   try {
@@ -42,7 +42,7 @@ router.post("/", async (req, res) => {
 });
 
 // Get all Students
-router.get("/",verifyRole([ROLES.ADMIN,ROLES.PROFESSOR,ROLES.AUTH_SERVICE, ROLES.ENROLLMENT_SERVICE]), async (req, res) => {
+router.get("/",verifyRole([ROLES.ADMIN,ROLES.PROFESSOR,ROLES.AUTH_SERVICE, ROLES.ENROLLMENT_SERVICE]), jwtRatelimiter, async (req, res) => {
   try {
     const students = await Student.find(); // Exclude password
     logger.info(`Fetched ${students.length} students`);

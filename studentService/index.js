@@ -3,11 +3,15 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const studentRoutes = require("./routes/studentRoute");
 dotenv.config(); // Load environment variables
+const {correlationIdMiddleware} = require("../correlationId");
+
 const app = express();
 
 connectDB(); // Connect to the database
 
 app.use(express.json()); // Middleware to parse JSON requests
+app.use(correlationIdMiddleware);
+
 
 //Route for student operations
 app.use("/api/students", studentRoutes);
